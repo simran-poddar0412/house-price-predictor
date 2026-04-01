@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>House Price Predictor</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #e8f5e9, #e3f2fd);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1a4a8a;
+      font-size: 1.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #888;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 0.4rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus { border-color: #1a4a8a; }
+
+    .btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: #1a4a8a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: #153a6e; }
+
+    .result {
+      margin-top: 1.5rem;
+      background: #e8f5e9;
+      border: 1.5px solid #a5d6a7;
+      border-radius: 10px;
+      padding: 1.2rem;
+      text-align: center;
+    }
+
+    .result h2 {
+      color: #2e7d32;
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .result .price {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1b5e20;
+    }
+
+    .result .details {
+      font-size: 0.8rem;
+      color: #666;
+      margin-top: 0.5rem;
+    }
+
+    .error {
+      margin-top: 1rem;
+      background: #ffebee;
+      border: 1.5px solid #ef9a9a;
+      border-radius: 8px;
+      padding: 0.8rem;
+      color: #c62828;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .plot-img {
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 1.5rem;
+      border: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏠 House Price Predictor</h1>
+    <p class="subtitle">Enter house details to get an estimated price</p>
+
+    <form action="/predict" method="POST">
+
+      <div class="form-group">
+        <label>Area (sq ft)</label>
+        <input type="number" name="area_sqft" placeholder="e.g. 1200"
+               value="{{ area if area else '' }}" required />
+      </div>
+
+      <div class="form-group">
+        <label>Number of Bedrooms</label>
+        <input type="number" name="bedrooms" placeholder="e.g. 3" min="1" max="10"
+               value="{{ bedrooms if bedrooms else '' }}" required />
+      </div>
+
+      <div class="form-group">
+        <label>Number of Bathrooms</label>
+        <input type="number" name="bathrooms" placeholder="e.g. 2" min="1" max="5"
+               value="{{ bathrooms if bathrooms else '' }}" required />
+      </div>
+
+      <div class="form-group">
+        <label>Age of House (years)</label>
+        <input type="number" name="age_years" placeholder="e.g. 5" min="0" max="100"
+               value="{{ age if age else '' }}" required />
+      </div>
+
+      <div class="form-group">
+        <label>Distance from City Center (km)</label>
+        <input type="number" name="distance_km" placeholder="e.g. 10.5" step="0.1"
+               value="{{ distance if distance else '' }}" required />
+      </div>
+
+      <button type="submit" class="btn">Predict Price</button>
+    </form>
+
+    {% if prediction %}
+    <div class="result">
+      <h2>Estimated House Price</h2>
+      <div class="price">{{ prediction }}</div>
+      <div class="details">
+        {{ area }} sqft &nbsp;|&nbsp; {{ bedrooms }} bed &nbsp;|&nbsp;
+        {{ bathrooms }} bath &nbsp;|&nbsp; {{ age }} yrs old &nbsp;|&nbsp;
+        {{ distance }} km from city
+      </div>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="error">Something went wrong: {{ error }}</div>
+    {% endif %}
+
+    <img src="/static/prediction_plot.png" class="plot-img"
+         alt="Actual vs Predicted Price Chart" />
+  </div>
+</body>
+</html>
